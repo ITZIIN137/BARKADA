@@ -170,4 +170,60 @@ function loadScript(u) {
     if (!u) return;
 
     const s = await db.collection("users").doc(u.uid).get();
- 
+    if (!s.exists()) await db.collection("users").doc(u.uid).set(ud);
+drawProf();
+db.collection("users").onSnapshot(sn => {
+uCnt = sn.size;
+const ul = document.getElementById("ulist");
+ul.innerHTML = "";
+sn.forEach(d => {
+if (d.id === u.uid) return;
+const x = d.data();
+const row = document.createElement("div");
+row.style.cssText = "display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee";
+row.innerHTML = "" + x.name + (x.proMode ? " [Creator]" : "") + "Add Friend";
+ul.appendChild(row);
+});
+drawProf();
+});
+let likes = new Set(), cnts = {};
+db.collection("reactions").onSnapshot(sn => {
+likes.clear(); cnts = {}; lCnt = sn.size;
+sn.forEach(d => {
+const r = d.data();
+cnts[r.post] = (cnts[r.post] || 0) + 1;
+if (r.by === u.uid) likes.add(r.post);
+});
+drawProf();
+});
+db.collection("posts").orderBy("createdAt", "desc").onSnapshot(sn => {
+pCnt = 0;
+const fl = document.getElementById("flist");
+fl.innerHTML = "";
+sn.forEach(d => {
+const p = d.data();
+if (p.author === u.uid) pCnt++;
+const card = document.createElement("div");
+card.className = "card";
+const del = p.author === u.uid ? "Delete" : "";
+card.innerHTML = "" + (p.authorName || "Member") + (p.authorPro ? " [Creator]" : "") + "" + del + "" + p.text + "👍 Like (" + (cnts[d.id] || 0) + ")";
+fl.appendChild(card);
+});
+drawProf();
+});
+db.collection("reels").orderBy("createdAt", "desc").onSnapshot(sn => {
+rCnt = 0;
+const rl = document.getElementById("rlist");
+rl.innerHTML = "";
+sn.forEach(d => {
+const r = d.data();
+if (r.author === u.uid) rCnt++;
+const card = document.createElement("div");
+card.className = "reel";
+card.innerHTML = "" + (r.authorName || "Creator") + (r.authorPro ? " [Creator]" : "") + "" + (r.caption || "") + "";
+rl.appendChild(card);
+});
+drawProf();
+});
+});
+  }
