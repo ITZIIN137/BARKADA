@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Barkada</title>
+<style>
+:root{--b:#1877f2;--bg:#f0f2f5;--c:#fff;--t:#050505;--s:#65676b;--bd:#dadde1}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
+body{background:var(--bg);color:var(--t);padding-bottom:60px}
+.hide{display:none!important}
+header{background:var(--c);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--bd)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.logo{color:var(--b);font-size:22px;font-weight:800}
+.top button{background:#e4e6eb;border:none;border-radius:50%;width:34px;height:34px;font-size:16px;margin-left:6px}
+.tabs{display:flex;border-top:1px solid #f0f2f5}
+.tab{flex:1;padding:10px 0;background:none;border:none;border-bottom:3px solid transparent;font-size:13px;font-weight:600;color:var(--s)}
+.tab.on{color:var(--b);border-bottom-color:var(--b)}
+.card{background:var(--c);margin:8px 0;padding:12px 14px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font-size:14px;margin-bottom:8px}
+.btn{background:var(--b);color:#fff;border:none;padding:10px;border-radius:8px;font-weight:600;font-size:14px;width:100%}
+.sec{background:#e4e6eb;color:var(--t)}
+.sm{padding:6px 12px;font-size:12px;width:auto}
+#auth{max-width:400px;margin:40px auto;padding:20px;background:var(--c);border-radius:10px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.badge{background:#e7f3ff;color:var(--b);font-size:11px;padding:2px 6px;border-radius:4px;font-weight:600;margin-left:4px}
+.pt{font-size:15px;line-height:1.4;margin-bottom:10px;white-space:pre-wrap}
+.pa{display:flex;border-top:1px solid var(--bd);padding-top:8px}
+.pa button{flex:1;background:none;border:none;color:var(--s);font-weight:600;font-size:13px;padding:6px}
+.pa button.liked{color:var(--b)}
+.reel{background:#111;color:#fff;border-radius:12px;padding:14px;margin:10px 12px}
+.reel video{width:100%;max-height:320px;border-radius:8px;background:#000;margin-bottom:10px}
+.pro{background:linear-gradient(135deg,#1877f2,#0d47a1);color:#fff;border-radius:10px;padding:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:rgba(255,255,255,.15);padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="auth" class="hide">
+<div class="logo" style="text-align:center;font-size:28px;margin-bottom:6px">barkada</div>
+<p style="text-align:center;color:var(--s);font-size:13px;margin-bottom:16px">Connect with friends and share Reels.</p>
+<input id="aname" placeholder="Full Name" class="hide">
+<input id="aemail" type="email" placeholder="Email address">
+<input id="apass" type="password" placeholder="Password">
+<button class="btn" id="asub" onclick="doAuth()">Log In</button>
+<button class="btn sec" style="margin-top:8px" id="atog" onclick="togAuth()">Create New Account</button>
+<p id="amsg" style="color:red;font-size:12px;margin-top:8px;text-align:center"></p>
+</div>
+<div id="app" class="hide">
+<header>
+<div class="top"><div class="logo">barkada</div><div><button onclick="go('profile')">👤</button><button onclick="out()">🚪</button></div></div>
+<div class="tabs">
+<button class="tab on" id="t-feed" onclick="go('feed')">🏠 Feed</button>
+<button class="tab" id="t-reels" onclick="go('reels')">🎬 Reels</button>
+<button class="tab" id="t-friends" onclick="go('friends')">👥 Friends</button>
+<button class="tab" id="t-profile" onclick="go('profile')">📊 Profile</button>
+</div>
+</header>
+<div id="v-feed"><div class="card"><textarea id="pinput" rows="2" placeholder="What's on your mind?"></textarea><button class="btn" onclick="addPost()">Post</button></div><div id="flist"></div></div>
+<div id="v-reels" class="hide"><div class="card"><h4 style="margin-bottom:6px">🎬 Create a Reel</h4><input id="rurl" placeholder="Paste direct MP4 video link"><input id="rcap" placeholder="Write a caption..."><button class="btn" onclick="addReel()">Share Reel</button></div><div id="rlist"></div></div>
+<div id="v-friends" class="hide"><div class="card"><h4 style="margin-bottom:8px">People on Barkada</h4><div id="ulist"></div></div></div>
+<div id="v-profile" class="hide">
+<div class="card"><h3 id="pname">User</h3><p id="prole" style="color:var(--s);font-size:13px;margin-bottom:10px">Standard Account</p><button class="btn sec" id="pbtn" onclick="togPro()">Turn on Professional Mode</button></div>
+<div id="pdash" class="card hide"><div class="pro"><div style="font-weight:700;font-size:15px">📊 Professional Dashboard</div><div style="font-size:12px;opacity:.85">Last 28 days performance</div><div class="grid"><div class="stat"><div style="font-size:18px;font-weight:800" id="sreach">0</div><div style="font-size:11px">Reach</div></div><div class="stat"><div style="font-size:18px;font-weight:800" id="seng">0</div><div style="font-size:11px">Engagement</div></div><div class="stat"><div style="font-size:18px;font-weight:800" id="sfol">0</div><div style="font-size:11px">Followers</div></div><div class="stat"><div style="font-size:18px;font-weight:800" id="sreel">0</div><div style="font-size:11px">Reels</div></div></div></div><p style="font-size:12px;color:var(--s)">✅ Digital Creator tools active.</p></div>
+</div>
+</div>
+<script src="config.js"></script>
+<script type="module">
+import{initializeApp}from"https://gstatic.com";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://gstatic.com";
+import{getFirestore,doc,setDoc,getDoc,updateDoc,addDoc,deleteDoc,collection,query,orderBy,onSnapshot,serverTimestamp}from"https://gstatic.com";
+if(!window.FIREBASE_CONFIG){document.body.innerHTML="<h3 style='padding:20px;color:red'>Missing config.js</h3>";throw 0;}
+const app=initializeApp(window.FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app);
+let isUp=false,me=null,ud={name:"User",proMode:false},uCnt=0,pCnt=0,rCnt=0,lCnt=0;
+window.togAuth=()=>{isUp=!isUp;aname.classList.toggle("hide",!isUp);asub.innerText=isUp?"Sign Up":"Log In";atog.innerText=isUp?"Log In":"Create New Account";amsg.innerText="";};
+window.doAuth=async()=>{try{if(isUp){if(!aname.value.trim())return amsg.innerText="Enter name";const c=await createUserWithEmailAndPassword(auth,aemail.value.trim(),apass.value.trim());await setDoc(doc(db,"users",c.user.uid),{name:aname.value.trim(),proMode:false,createdAt:serverTimestamp()});}else{await signInWithEmailAndPassword(auth,aemail.value.trim(),apass.value.trim());}}catch(e){amsg.innerText=e.message;}};
+window.out=()=>signOut(auth);
+window.go=t=>{["feed","reels","friends","profile"].forEach(x=>{document.getElementById("v-"+x).classList.toggle("hide",x!==t);document.getElementById("t-"+x).classList.toggle("on",x===t);});};
+window.togPro=async()=>{if(!me)return;const n=!ud.proMode;await updateDoc(doc(db,"users",me.uid),{name:ud.name,proMode:n});ud.proMode=n;drawProf();};
+function drawProf(){pname.innerText=ud.name+(ud.proMode?" ✨":"");prole.innerText=ud.proMode?"Profile · Digital Creator":"Standard Account";pbtn.innerText=ud.proMode?"Turn off Professional Mode":"Turn on Professional Mode";pdash.classList.toggle("hide",!ud.proMode);sreach.innerText=pCnt*14+rCnt*42+lCnt*5;seng.innerText=lCnt+pCnt;sfol.innerText=Math.max(0,uCnt-1);sreel.innerText=rCnt;}
+window.addPost=async()=>{if(!pinput.value.trim()||!me)return;await addDoc(collection(db,"posts"),{author:me.uid,authorName:ud.name,authorPro:!!ud.proMode,text:pinput.value.trim(),createdAt:serverTimestamp()});pinput.value="";};
+window.likePost=async id=>{const r=doc(db,"reactions",id+"__"+me.uid),s=await getDoc(r);s.exists()?await deleteDoc(r):await setDoc(r,{post:id,by:me.uid,type:"like"});};
+window.delPost=async id=>{await deleteDoc(doc(db,"posts",id));};
+window.addReel=async()=>{if(!rurl.value.trim()||!me)return;await addDoc(collection(db,"reels"),{author:me.uid,authorName:ud.name,authorPro:!!ud.proMode,videoUrl:rurl.value.trim(),caption:rcap.value.trim(),createdAt:serverTimestamp()});rurl.value="";rcap.value="";};
+onAuthStateChanged(auth,async u=>{
+me=u;document.getElementById("auth").classList.toggle("hide",!!u);document.getElementById("app").classList.toggle("hide",!u);if(!u)return;
+const s=await getDoc(doc(db,"users",u.uid));ud=s.exists()?s.data():{name:u.email.split("@")[0],proMode:false};if(!s.exists())await setDoc(doc(db,"users",u.uid),ud);drawProf();
+onSnapshot(collection(db,"users"),sn=>{uCnt=sn.size;ulist.innerHTML="";sn.forEach(d=>{if(d.id===u.uid)return;const x=d.data();ulist.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><div><b>${x.name}</b>${x.proMode?'<span class="badge">Creator</span>':''}</div><button class="btn sm" onclick="alert('Request sent!')">Add</button></div>`;});drawProf();});
+let likes=new Set(),cnts={};
+onSnapshot(collection(db,"reactions"),sn=>{likes.clear();cnts={};lCnt=sn.size;sn.forEach(d=>{const r=d.data();cnts[r.post]=(cnts[r.post]||0)+1;if(r.by===u.uid)likes.add(r.post);});drawProf();});
+onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc")),sn=>{pCnt=0;flist.innerHTML="";sn.forEach(d=>{const p=d.data();if(p.author===u.uid)pCnt++;flist.innerHTML+=`<div class="card"><div class="ph"><div><b>${p.authorName||"Member"}</b>${p.authorPro?'<span class="badge">Creator</span>':''}</div>${p.author===u.uid?`<button class="btn sec sm" onclick="delPost('${d.id}')">Delete</button>`:''}</div><div class="pt">${p.text}</div><div class="pa"><button class="${likes.has(d.id)?'liked':''}" onclick="likePost('${d.id}')">👍 Like (${cnts[d.id]||0})</button></div></div>`;});drawProf();});
+ onSnapshot(query(collection(db,"reels"),orderBy("createdAt","desc")),sn=>{rCnt=0;rlist.innerHTML="";sn.forEach(d=>{const r=d.data();if(r.author===u.uid)rCnt++;rlist.innerHTML+=<div class="reel"><video src="${r.videoUrl}" controls playsinline></video><div style="font-weight:700">${r.authorName||"Creator"}${r.authorPro?'<span class="badge">Creator</span>':''}</div><div style="font-size:13px;opacity:.9">${r.caption||""}</div></div>;});drawProf();});
+});
+  
