@@ -1,20 +1,31 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Barkada</title>
-<script src="config.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Barkada</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
 </head>
 <body>
-<script>
-const u = ["app", "auth", "firestore"].map(x => "https://gstatic.com" + x + "-compat.js");
-Promise.all(u.map(src => new Promise((r, j) => { const s = document.createElement("script"); s.src = src; s.onload = r; s.onerror = j; document.head.appendChild(s); }))).then(() => {
-  document.body.innerHTML = '<div id="root"></div>';
-  const s = document.createElement("script");
-  s.src = "app.js";
-  document.body.appendChild(s);
-}).catch(() => { document.body.innerHTML = "<h3 style='color:red;padding:20px'>Check internet connection.</h3>"; });
-</script>
+  <div id="root">Loading Barkada...</div>
+  <script>
+    const scripts = [
+      "https://gstatic.com",
+      "https://gstatic.com",
+      "https://gstatic.com"
+    ];
+    Promise.all(scripts.map(src => new Promise(res => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = res;
+      document.head.appendChild(s);
+    }))).then(() => {
+      const appScript = document.createElement("script");
+      appScript.src = "app.js";
+      document.body.appendChild(appScript);
+    }).catch(() => {
+      document.getElementById("root").innerHTML = "<h3 style='color:red;padding:20px;'>Check internet connection.</h3>";
+    });
+  </script>
 </body>
 </html>
