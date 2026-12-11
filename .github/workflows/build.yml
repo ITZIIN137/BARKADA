@@ -9,9 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o barkada.zip -d src
+      - run: unzip -o barkade.zip -d src
       - run: if [ -f config.js ]; then cp config.js src/app/src/main/assets/config.js; fi
       - run: if [ -f index.html ]; then cp index.html src/app/src/main/assets/index.html; fi
+      - run: if [ -f style.css ]; then cp style.css src/app/src/main/assets/style.css; fi
+      - run: if [ -f app.js ]; then cp app.js src/app/src/main/assets/app.js; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
