@@ -36,7 +36,7 @@ input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:
 </style>
 </head>
 <body>
-<div id="auth" class="hide">
+<div id="auth">
 <div class="logo" style="text-align:center;font-size:28px;margin-bottom:6px">barkada</div>
 <p style="text-align:center;color:var(--s);font-size:13px;margin-bottom:16px">Connect with friends and share Reels.</p>
 <input id="aname" placeholder="Full Name" class="hide">
@@ -65,30 +65,109 @@ input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:
 </div>
 </div>
 <script src="config.js"></script>
-<script type="module">
-import{initializeApp}from"https://gstatic.com";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://gstatic.com";
-import{getFirestore,doc,setDoc,getDoc,updateDoc,addDoc,deleteDoc,collection,query,orderBy,onSnapshot,serverTimestamp}from"https://gstatic.com";
-if(!window.FIREBASE_CONFIG){document.body.innerHTML="<h3 style='padding:20px;color:red'>Missing config.js</h3>";throw 0;}
-const app=initializeApp(window.FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app);
-let isUp=false,me=null,ud={name:"User",proMode:false},uCnt=0,pCnt=0,rCnt=0,lCnt=0;
-window.togAuth=()=>{isUp=!isUp;aname.classList.toggle("hide",!isUp);asub.innerText=isUp?"Sign Up":"Log In";atog.innerText=isUp?"Log In":"Create New Account";amsg.innerText="";};
-window.doAuth=async()=>{try{if(isUp){if(!aname.value.trim())return amsg.innerText="Enter name";const c=await createUserWithEmailAndPassword(auth,aemail.value.trim(),apass.value.trim());await setDoc(doc(db,"users",c.user.uid),{name:aname.value.trim(),proMode:false,createdAt:serverTimestamp()});}else{await signInWithEmailAndPassword(auth,aemail.value.trim(),apass.value.trim());}}catch(e){amsg.innerText=e.message;}};
-window.out=()=>signOut(auth);
-window.go=t=>{["feed","reels","friends","profile"].forEach(x=>{document.getElementById("v-"+x).classList.toggle("hide",x!==t);document.getElementById("t-"+x).classList.toggle("on",x===t);});};
-window.togPro=async()=>{if(!me)return;const n=!ud.proMode;await updateDoc(doc(db,"users",me.uid),{name:ud.name,proMode:n});ud.proMode=n;drawProf();};
-function drawProf(){pname.innerText=ud.name+(ud.proMode?" ✨":"");prole.innerText=ud.proMode?"Profile · Digital Creator":"Standard Account";pbtn.innerText=ud.proMode?"Turn off Professional Mode":"Turn on Professional Mode";pdash.classList.toggle("hide",!ud.proMode);sreach.innerText=pCnt*14+rCnt*42+lCnt*5;seng.innerText=lCnt+pCnt;sfol.innerText=Math.max(0,uCnt-1);sreel.innerText=rCnt;}
-window.addPost=async()=>{if(!pinput.value.trim()||!me)return;await addDoc(collection(db,"posts"),{author:me.uid,authorName:ud.name,authorPro:!!ud.proMode,text:pinput.value.trim(),createdAt:serverTimestamp()});pinput.value="";};
-window.likePost=async id=>{const r=doc(db,"reactions",id+"__"+me.uid),s=await getDoc(r);s.exists()?await deleteDoc(r):await setDoc(r,{post:id,by:me.uid,type:"like"});};
-window.delPost=async id=>{await deleteDoc(doc(db,"posts",id));};
-window.addReel=async()=>{if(!rurl.value.trim()||!me)return;await addDoc(collection(db,"reels"),{author:me.uid,authorName:ud.name,authorPro:!!ud.proMode,videoUrl:rurl.value.trim(),caption:rcap.value.trim(),createdAt:serverTimestamp()});rurl.value="";rcap.value="";};
-onAuthStateChanged(auth,async u=>{
-me=u;document.getElementById("auth").classList.toggle("hide",!!u);document.getElementById("app").classList.toggle("hide",!u);if(!u)return;
-const s=await getDoc(doc(db,"users",u.uid));ud=s.exists()?s.data():{name:u.email.split("@")[0],proMode:false};if(!s.exists())await setDoc(doc(db,"users",u.uid),ud);drawProf();
-onSnapshot(collection(db,"users"),sn=>{uCnt=sn.size;ulist.innerHTML="";sn.forEach(d=>{if(d.id===u.uid)return;const x=d.data();ulist.innerHTML+=`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee"><div><b>${x.name}</b>${x.proMode?'<span class="badge">Creator</span>':''}</div><button class="btn sm" onclick="alert('Request sent!')">Add</button></div>`;});drawProf();});
-let likes=new Set(),cnts={};
-onSnapshot(collection(db,"reactions"),sn=>{likes.clear();cnts={};lCnt=sn.size;sn.forEach(d=>{const r=d.data();cnts[r.post]=(cnts[r.post]||0)+1;if(r.by===u.uid)likes.add(r.post);});drawProf();});
-onSnapshot(query(collection(db,"posts"),orderBy("createdAt","desc")),sn=>{pCnt=0;flist.innerHTML="";sn.forEach(d=>{const p=d.data();if(p.author===u.uid)pCnt++;flist.innerHTML+=`<div class="card"><div class="ph"><div><b>${p.authorName||"Member"}</b>${p.authorPro?'<span class="badge">Creator</span>':''}</div>${p.author===u.uid?`<button class="btn sec sm" onclick="delPost('${d.id}')">Delete</button>`:''}</div><div class="pt">${p.text}</div><div class="pa"><button class="${likes.has(d.id)?'liked':''}" onclick="likePost('${d.id}')">👍 Like (${cnts[d.id]||0})</button></div></div>`;});drawProf();});
- onSnapshot(query(collection(db,"reels"),orderBy("createdAt","desc")),sn=>{rCnt=0;rlist.innerHTML="";sn.forEach(d=>{const r=d.data();if(r.author===u.uid)rCnt++;rlist.innerHTML+=<div class="reel"><video src="${r.videoUrl}" controls playsinline></video><div style="font-weight:700">${r.authorName||"Creator"}${r.authorPro?'<span class="badge">Creator</span>':''}</div><div style="font-size:13px;opacity:.9">${r.caption||""}</div></div>;});drawProf();});
-});
-  
+<script>
+const cdn = "https://gstatic.com";
+function loadScript(u) {
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = u; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+(async () => {
+  if (!window.FIREBASE_CONFIG) {
+    document.getElementById("amsg").innerText = "Missing config.js";
+    return;
+  }
+  await loadScript(cdn + "firebase-app-compat.js");
+  await loadScript(cdn + "firebase-auth-compat.js");
+  await loadScript(cdn + "firebase-firestore-compat.js");
+
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  let isUp = false, me = null, ud = { name: "User", proMode: false }, uCnt = 0, pCnt = 0, rCnt = 0, lCnt = 0;
+
+  window.togAuth = () => {
+    isUp = !isUp;
+    document.getElementById("aname").classList.toggle("hide", !isUp);
+    document.getElementById("asub").innerText = isUp ? "Sign Up" : "Log In";
+    document.getElementById("atog").innerText = isUp ? "Log In" : "Create New Account";
+    document.getElementById("amsg").innerText = "";
+  };
+
+  window.doAuth = async () => {
+    const em = document.getElementById("aemail").value.trim();
+    const pw = document.getElementById("apass").value.trim();
+    const nm = document.getElementById("aname").value.trim();
+    try {
+      if (isUp) {
+        if (!nm) return document.getElementById("amsg").innerText = "Enter your full name";
+        const c = await auth.createUserWithEmailAndPassword(em, pw);
+        await db.collection("users").doc(c.user.uid).set({ name: nm, proMode: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      } else {
+        await auth.signInWithEmailAndPassword(em, pw);
+      }
+    } catch (e) { document.getElementById("amsg").innerText = e.message; }
+  };
+
+  window.out = () => auth.signOut();
+
+  window.go = t => {
+    ["feed", "reels", "friends", "profile"].forEach(x => {
+      document.getElementById("v-" + x).classList.toggle("hide", x !== t);
+      document.getElementById("t-" + x).classList.toggle("on", x === t);
+    });
+  };
+
+  window.togPro = async () => {
+    if (!me) return;
+    const n = !ud.proMode;
+    await db.collection("users").doc(me.uid).update({ name: ud.name, proMode: n });
+    ud.proMode = n;
+    drawProf();
+  };
+
+  function drawProf() {
+    document.getElementById("pname").innerText = ud.name + (ud.proMode ? " ✨" : "");
+    document.getElementById("prole").innerText = ud.proMode ? "Profile · Digital Creator" : "Standard Account";
+    document.getElementById("pbtn").innerText = ud.proMode ? "Turn off Professional Mode" : "Turn on Professional Mode";
+    document.getElementById("pdash").classList.toggle("hide", !ud.proMode);
+    document.getElementById("sreach").innerText = pCnt * 14 + rCnt * 42 + lCnt * 5;
+    document.getElementById("seng").innerText = lCnt + pCnt;
+    document.getElementById("sfol").innerText = Math.max(0, uCnt - 1);
+    document.getElementById("sreel").innerText = rCnt;
+  }
+
+  window.addPost = async () => {
+    const txt = document.getElementById("pinput").value.trim();
+    if (!txt || !me) return;
+    await db.collection("posts").add({ author: me.uid, authorName: ud.name, authorPro: !!ud.proMode, text: txt, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById("pinput").value = "";
+  };
+
+  window.likePost = async id => {
+    const r = db.collection("reactions").doc(id + "__" + me.uid);
+    const s = await r.get();
+    s.exists ? await r.delete() : await r.set({ post: id, by: me.uid, type: "like" });
+  };
+
+  window.delPost = async id => { await db.collection("posts").doc(id).delete(); };
+
+  window.addReel = async () => {
+    const url = document.getElementById("rurl").value.trim();
+    const cap = document.getElementById("rcap").value.trim();
+    if (!url || !me) return;
+    await db.collection("reels").add({ author: me.uid, authorName: ud.name, authorPro: !!ud.proMode, videoUrl: url, caption: cap, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById("rurl").value = "";
+    document.getElementById("rcap").value = "";
+  };
+
+  auth.onAuthStateChanged(async u => {
+    me = u;
+    document.getElementById("auth").classList.toggle("hide", !!u);
+    document.getElementById("app").classList.toggle("hide", !u);
+    if (!u) return;
+
+    const s = await db.collection("users").doc(u.uid).get();
+ 
