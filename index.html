@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Barkada</title>
   <link rel="stylesheet" href="style.css">
-  <script src="config.js"></script>
 </head>
 <body>
   <div id="root">Loading Barkada...</div>
   <script>
-    const scripts = [
-      "https://gstatic.com",
-      "https://gstatic.com",
-      "https://gstatic.com"
-    ];
-    Promise.all(scripts.map(src => new Promise(res => {
+    const libs = ["app", "auth", "firestore"].map(x => "https://gstatic.com" + x + ".js");
+    Promise.all(libs.map(src => new Promise((res, rej) => {
       const s = document.createElement("script");
-      s.src = src; s.onload = res;
+      s.src = src; s.onload = res; s.onerror = rej;
       document.head.appendChild(s);
     }))).then(() => {
-      const appScript = document.createElement("script");
-      appScript.src = "app.js";
-      document.body.appendChild(appScript);
+      const cfg = document.createElement("script");
+      cfg.src = "config.js";
+      cfg.onload = () => {
+        const app = document.createElement("script");
+        app.src = "app.js";
+        document.body.appendChild(app);
+      };
+      document.body.appendChild(cfg);
     }).catch(() => {
       document.getElementById("root").innerHTML = "<h3 style='color:red;padding:20px;'>Check internet connection.</h3>";
     });
