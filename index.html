@@ -9,11 +9,11 @@
 <body>
   <div id="root" style="padding:20px;font-family:sans-serif;">Loading Barkada...</div>
   <script>
-    const libs = [
-      "https://gstatic.com",
-      "https://gstatic.com",
-      "https://gstatic.com"
-    ];
+    const proto = "https:" + "//";
+    const host = "www.gstatic" + ".com";
+    const path = "/firebasejs/8.10.1/firebase-";
+    const libs = ["app.js", "auth.js", "firestore.js"].map(f => proto + host + path + f);
+
     Promise.all(libs.map(src => new Promise((res, rej) => {
       const s = document.createElement("script");
       s.src = src; s.onload = res; s.onerror = rej;
@@ -28,7 +28,7 @@
       };
       document.body.appendChild(cfg);
     }).catch(() => {
-      document.getElementById("root").innerHTML = "<h3 style='color:red;padding:20px;'>Check internet connection.</h3>";
+      document.getElementById("root").innerHTML = "<h3 style='color:red;padding:20px;'>Error loading Firebase. Check internet connection.</h3>";
     });
   </script>
 </body>
