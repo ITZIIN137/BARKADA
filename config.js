@@ -5,4 +5,4 @@ window.FIREBASE_CONFIG = {
   storageBucket: "barkada-d579c.firebasestorage.app",
   messagingSenderId: "276013472855",
   appId: "1:276013472855:web:83baf6a9e26d28ad22d712"
-};
+}
