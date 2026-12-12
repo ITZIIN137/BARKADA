@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Barkada</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    window.onerror = function(msg, url, line) {
+      document.body.innerHTML += "<div style='color:red;background:#fee;padding:10px;margin:10px;border:1px solid red;font-size:13px;'><b>ERROR:</b> " + msg + "<br><small>" + url + " (Line " + line + ")</small></div>";
+    };
+  </script>
 </head>
 <body>
   <div id="root" style="padding:20px;font-family:sans-serif;">Loading Barkada...</div>
