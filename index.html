@@ -7,9 +7,13 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="root">Loading Barkada...</div>
+  <div id="root" style="padding:20px;font-family:sans-serif;">Loading Barkada...</div>
   <script>
-    const libs = ["app", "auth", "firestore"].map(x => "https://gstatic.com" + x + ".js");
+    const libs = [
+      "https://gstatic.com",
+      "https://gstatic.com",
+      "https://gstatic.com"
+    ];
     Promise.all(libs.map(src => new Promise((res, rej) => {
       const s = document.createElement("script");
       s.src = src; s.onload = res; s.onerror = rej;
