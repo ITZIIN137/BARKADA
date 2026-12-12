@@ -226,17 +226,6 @@ async function sharePost(pid, author, text) {
   alert("Shared to your News Feed!");
 }
 
-async function renderPeople() {
-  const content = document.getElementById("content");
-  content.innerHTML = `<div class="card"><h3>People on Barkada</h3><div id="peopleList">Loading...</div></div>`;
-  const snap = await db.collection("users").get();
-  const list = document.getElementById("peopleList");
-  list.innerHTML = "";
-  snap.forEach(doc => {
-    const u = doc.data();
-    if (u.uid === auth.currentUser.uid) return;
-    list.innerHTML += `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;">
            async function renderPeople() {
   const content = document.getElementById("content");
   content.innerHTML = '<div class="card"><h3>People on Barkada</h3><div id="peopleList">Loading...</div></div>';
